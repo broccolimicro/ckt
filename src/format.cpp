@@ -13,7 +13,6 @@
 #include <parse_prs/factory.h>
 #include <parse_spice/factory.h>
 
-#include <parse_cog/adapter.h>
 
 #include <interpret_choy/import.h>
 
@@ -26,14 +25,10 @@
 #include "format/choy.h"
 #include "format/astg.h"
 
-parse_cog::adapter parseCogAdapter;
-
 void loadAllFormats(choy::Project &proj) {
-	parseCogAdapter.type_name.sub.set<parse_choy::type_name>();
-
-	proj.pushDialect("func", parse_cog::factory, factoryCog, nullptr, (const parse_cog::adapter*)&parseCogAdapter);
+	proj.pushDialect("func", parse_cog::factory, factoryCog, nullptr);
 	proj.pushDialect("struct", parse_gc::factory, factoryGc, nullptr);
-	proj.pushDialect("proto", parse_cog::factory, factoryCogw, nullptr, (const parse_cog::adapter*)&parseCogAdapter);
+	proj.pushDialect("proto", parse_cog::factory, factoryCogw, nullptr);
 	proj.pushDialect("circ", parse_prs::factory, factoryPrs, nullptr);
 	proj.pushDialect("spice", parse::factory(), nullptr, linkSpice);
 	proj.pushDialect("verilog", parse::factory(), nullptr, nullptr);
