@@ -25,10 +25,10 @@
 #include <interpret_chp/export_dot.h>
 
 #include <flow/func.h>
-#include <flow/module.h>
+#include <verilog/module.h>
 #include <flow/synthesize.h>
 #include <interpret_flow/export_dot.h>
-#include <interpret_flow/export_verilog.h>
+#include <interpret_verilog/export_verilog.h>
 
 #include "src/format/dot.h"
 
