@@ -1,9 +1,9 @@
 #pragma once
 
-#include <choy/project.h>
+#include <bok/project.h>
 
-void readPrs(choy::Project &proj, choy::Source &source, string buffer);
-std::vector<choy::TermId> loadPrs(choy::Project &proj, choy::Program &prgm, const choy::Source &source);
-void writePrs(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id);
+void readPrs(bok::Project &proj, bok::Source &source, string buffer);
+std::vector<bok::TermId> loadPrs(bok::Project &proj, bok::Program &prgm, const bok::Source &source);
+void writePrs(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id);
 std::any factoryPrs(string name, const parse::syntax *syntax, tokenizer *tokens);
 

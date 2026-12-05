@@ -16,7 +16,7 @@
 #include <interpret_chp/export.h>
 #include <interpret_hse/export.h>
 
-void readAstg(choy::Project &proj, choy::Source &source, string buffer) {
+void readAstg(bok::Project &proj, bok::Source &source, string buffer) {
 	parse_astg::graph::register_syntax(*source.tokens);
 	source.tokens->insert(source.path.string(), buffer, nullptr);
 
@@ -27,22 +27,22 @@ void readAstg(choy::Project &proj, choy::Source &source, string buffer) {
 	}
 }
 
-std::vector<choy::TermId> loadAstg(choy::Project &proj, choy::Program &prgm, const choy::Source &source) {
+std::vector<bok::TermId> loadAstg(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
 	string name = source.path.stem().string();
 	chp::graph g;
 	g.name = name;
 	g = chp::import_chp(*(parse_astg::graph*)source.syntax.get(), source.tokens.get());
 
-	choy::Prototype proto = choy::Prototype::fromMangled(name, source.modName);
+	bok::Prototype proto = bok::Prototype::fromMangled(name, source.modName);
 	int mod = prgm.getModule(proto.mod);
 
-	choy::TermId id = prgm.getTerm(proto, mod);
-	id.var = prgm.termAt(id).createVariant(choy::Variant("func", g));
+	bok::TermId id = prgm.getTerm(proto, mod);
+	id.var = prgm.termAt(id).createVariant(bok::Variant("func", g));
 	prgm.varAt(id).fromSource = true;
 	return {id};
 }
 
-std::vector<choy::TermId> loadAstgw(choy::Project &proj, choy::Program &prgm, const choy::Source &source) {
+std::vector<bok::TermId> loadAstgw(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
 	string name = source.path.stem().string();
 	hse::graph g;
 	g.name = name;
@@ -51,16 +51,16 @@ std::vector<choy::TermId> loadAstgw(choy::Project &proj, choy::Program &prgm, co
 	g.post_process(true, false, false, false);
 	g.check_variables();
 
-	choy::Prototype proto = choy::Prototype::fromMangled(name, source.modName);
+	bok::Prototype proto = bok::Prototype::fromMangled(name, source.modName);
 	int mod = prgm.getModule(proto.mod);
 
-	choy::TermId id = prgm.getTerm(proto, mod);
-	id.var = prgm.termAt(id).createVariant(choy::Variant("proto", g));
+	bok::TermId id = prgm.getTerm(proto, mod);
+	id.var = prgm.termAt(id).createVariant(bok::Variant("proto", g));
 	prgm.varAt(id).fromSource = true;
 	return {id};
 }
 
-void writeAstg(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id) {
+void writeAstg(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id) {
 	string pathstr = path.string();
 	ofstream fout(pathstr.c_str(), ios::out);
 	if (not fout.is_open()) {
@@ -74,7 +74,7 @@ void writeAstg(fs::path path, choy::Project &proj, const choy::Filetype &lang, c
 	fout.close();
 }
 
-void writeAstgw(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id) {
+void writeAstgw(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id) {
 	string pathstr = path.string();
 	ofstream fout(pathstr.c_str(), ios::out);
 	if (not fout.is_open()) {

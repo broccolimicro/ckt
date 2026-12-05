@@ -2,11 +2,11 @@
 
 #include <common/standard.h>
 
-#include <choy/program.h>
-#include <choy/project.h>
+#include <bok/program.h>
+#include <bok/project.h>
 
 struct Build {
-	Build(choy::Project &proj);
+	Build(bok::Project &proj);
 	~Build();
 
 	enum {
@@ -36,7 +36,7 @@ struct Build {
 		ROUTE = 11
 	};
 
-	choy::Project &proj;
+	bok::Project &proj;
 
 	int logic;
 	int timing;
@@ -56,7 +56,7 @@ struct Build {
 	
 	vector<bool> targets;
 
-	vector<choy::TermId> todo;
+	vector<bok::TermId> todo;
 
 	void set(int target);
 	bool get(int target) const;
@@ -66,7 +66,7 @@ struct Build {
 	void excl(int target);
 	bool has(int target) const;
 
-	void push(choy::Program &prgm, choy::TermId term=choy::TermId());
-	void build(choy::Program &prgm);
+	void push(bok::Program &prgm, bok::TermId term=bok::TermId());
+	void build(bok::Program &prgm);
 };
 

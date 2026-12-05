@@ -15,9 +15,9 @@
 
 #include "../back/asic.h"
 
-void guessPorts(choy::Prototype &proto, const phy::Layout &macro) {
+void guessPorts(bok::Prototype &proto, const phy::Layout &macro) {
 	// All of the ports in a cell are wires
-	choy::Typename wireType("wire");
+	bok::Typename wireType("wire");
 	for (const auto &net : macro.nets) {
 		if (net.isInput or net.isOutput) {
 			proto.args.push_back(wireType);
@@ -26,8 +26,8 @@ void guessPorts(choy::Prototype &proto, const phy::Layout &macro) {
 	proto.hashArgs();
 }
 
-std::vector<choy::TermId> loadGds(choy::Project &proj, choy::Program &prgm, const choy::Source &source) {
-	std::vector<choy::TermId> result;
+std::vector<bok::TermId> loadGds(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
+	std::vector<bok::TermId> result;
 	phy::Tech *tech = loadASIC(proj);
 	if (not tech) {
 		return result;
@@ -38,16 +38,16 @@ std::vector<choy::TermId> loadGds(choy::Project &proj, choy::Program &prgm, cons
 	import_library(lib, *tech, source.path.string());
 
 	for (auto macro = lib.begin(); macro != lib.end(); macro++) {
-		choy::Prototype proto = choy::Prototype::fromMangled(macro->name);
+		bok::Prototype proto = bok::Prototype::fromMangled(macro->name);
 		if (proto.mod.empty()) {
 			proto.mod = source.modName;
 		}
 		int mod = prgm.getModule(proto.mod);
 
-		choy::TermId id;
+		bok::TermId id;
 
 		// First, check the metadata to see if we can extract the type information
-		choy::Decl decl = declFromParam(prgm, macro->properties, "choy.", mod);
+		bok::Decl decl = declFromParam(prgm, macro->properties, "bok.", mod);
 		if (not decl.name.empty()) {
 			id = prgm.getTerm(mod, decl);
 		}
@@ -64,7 +64,7 @@ std::vector<choy::TermId> loadGds(choy::Project &proj, choy::Program &prgm, cons
 
 		if (prgm.termValid(id)) {
 			auto &term = prgm.termAt(id);
-			id.var = term.createVariant(choy::Variant("layout", *macro));
+			id.var = term.createVariant(bok::Variant("layout", *macro));
 			prgm.varAt(id).fromSource = true;
 			// look for the parent
 			for (int i = id.var-1; i >= 0; i--) {
@@ -83,7 +83,7 @@ std::vector<choy::TermId> loadGds(choy::Project &proj, choy::Program &prgm, cons
 	return result;
 }
 
-void writeGds(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id) {
+void writeGds(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id) {
 	static std::map<std::string, gdstk::GdsWriter> prev;
 
 	phy::Tech *tech = loadASIC(proj);

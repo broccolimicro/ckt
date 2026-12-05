@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../choy/builder.h"
-#include <choy/program.h>
-#include <choy/term.h>
+#include "../bok/builder.h"
+#include <bok/program.h>
+#include <bok/term.h>
 
-bool flowToVerilog(Build &builder, choy::Program &prgm, choy::TermId id);
+bool flowToVerilog(Build &builder, bok::Program &prgm, bok::TermId id);
 

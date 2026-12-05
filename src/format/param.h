@@ -1,14 +1,14 @@
 #pragma once
 
-#include <choy/program.h>
-#include <choy/instance.h>
+#include <bok/program.h>
+#include <bok/instance.h>
 #include <map>
 #include <string>
 
-choy::Decl declFromParam(const choy::Program &prgm, const std::map<std::string, std::string> &params, std::string prefix, int modIdx);
-void declToParam(std::map<std::string, std::string> &params, const choy::Program &prgm, const choy::Decl &decl, std::string prefix="");
-std::map<std::string, std::string> declToParams(const choy::Program &prgm, const choy::Decl &decl, std::string prefix="");
+bok::Decl declFromParam(const bok::Program &prgm, const std::map<std::string, std::string> &params, std::string prefix, int modIdx);
+void declToParam(std::map<std::string, std::string> &params, const bok::Program &prgm, const bok::Decl &decl, std::string prefix="");
+std::map<std::string, std::string> declToParams(const bok::Program &prgm, const bok::Decl &decl, std::string prefix="");
 
-choy::Prototype protoFromParam(const std::map<std::string, std::string> &params, std::string prefix="");
-void protoToParam(std::map<std::string, std::string> &params, const choy::Prototype &proto, std::string prefix="");
-std::map<std::string, std::string> protoToParams(const choy::Prototype &proto, std::string prefix="");
+bok::Prototype protoFromParam(const std::map<std::string, std::string> &params, std::string prefix="");
+void protoToParam(std::map<std::string, std::string> &params, const bok::Prototype &proto, std::string prefix="");
+std::map<std::string, std::string> protoToParams(const bok::Prototype &proto, std::string prefix="");

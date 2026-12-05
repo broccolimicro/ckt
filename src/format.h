@@ -1,8 +1,8 @@
 #pragma once
 
-#include <choy/project.h>
+#include <bok/project.h>
 
 #include "format/mod.h"
 #include "format/dot.h"
 
-void loadAllFormats(choy::Project &proj);
+void loadAllFormats(bok::Project &proj);

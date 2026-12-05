@@ -1,6 +1,6 @@
 #pragma once
 
-#include <choy/project.h>
+#include <bok/project.h>
 #include <flow/func.h>
 
-choy::Prototype protoFromInstance(const choy::Program &prgm, const flow::Instance &inst, bool qualify=false);
+bok::Prototype protoFromInstance(const bok::Program &prgm, const flow::Instance &inst, bool qualify=false);

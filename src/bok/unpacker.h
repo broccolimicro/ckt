@@ -3,11 +3,11 @@
 #include <common/standard.h>
 #include <parse/parse.h>
 
-#include <choy/program.h>
-#include <choy/project.h>
+#include <bok/program.h>
+#include <bok/project.h>
 
 struct Unpack {
-	Unpack(choy::Project &proj);
+	Unpack(bok::Project &proj);
 	~Unpack();
 
 	enum {
@@ -16,7 +16,7 @@ struct Unpack {
 		SIZED = 2
 	};
 
-	choy::Project &proj;
+	bok::Project &proj;
 
 	int stage;
 

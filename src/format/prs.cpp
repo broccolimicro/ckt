@@ -11,7 +11,7 @@
 #include <interpret_prs/import.h>
 #include <interpret_prs/export.h>
 
-void readPrs(choy::Project &proj, choy::Source &source, string buffer) {
+void readPrs(bok::Project &proj, bok::Source &source, string buffer) {
 	source.tokens->register_token<parse::block_comment>(false);
 	source.tokens->register_token<parse::line_comment>(false);
 	parse_prs::production_rule_set::register_syntax(*source.tokens);
@@ -24,22 +24,22 @@ void readPrs(choy::Project &proj, choy::Source &source, string buffer) {
 	}
 }
 
-std::vector<choy::TermId> loadPrs(choy::Project &proj, choy::Program &prgm, const choy::Source &source) {
+std::vector<bok::TermId> loadPrs(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
 	string name = source.path.stem().string();
 	prs::production_rule_set pr;
 	pr.name = name;
 	prs::import_production_rule_set(*(parse_prs::production_rule_set*)source.syntax.get(), pr, -1, -1, prs::attributes(), 0, source.tokens.get(), true);
 
-	choy::Prototype proto = choy::Prototype::fromMangled(name, source.modName);
+	bok::Prototype proto = bok::Prototype::fromMangled(name, source.modName);
 	int mod = prgm.getModule(proto.mod);
 
-	choy::TermId id = prgm.getTerm(proto, mod);
-	id.var = prgm.termAt(id).createVariant(choy::Variant("circ", pr));
+	bok::TermId id = prgm.getTerm(proto, mod);
+	id.var = prgm.termAt(id).createVariant(bok::Variant("circ", pr));
 	prgm.varAt(id).fromSource = true;
 	return {id};
 }
 
-void writePrs(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id) {
+void writePrs(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id) {
 	string pathstr = path.string();
 	ofstream fout(pathstr.c_str(), ios::out);
 	if (not fout.is_open()) {

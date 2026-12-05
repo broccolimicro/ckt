@@ -11,12 +11,12 @@
 #include <chp/graph.h>
 #include <hse/graph.h>
 
-#include <parse_choy/type_name.h>
+#include <parse_bok/type_name.h>
 
 #include <interpret_chp/import.h>
 #include <interpret_hse/import.h>
 
-void readCog(choy::Project &proj, choy::Source &source, string buffer) {
+void readCog(bok::Project &proj, bok::Source &source, string buffer) {
 	source.tokens->register_token<parse::block_comment>(false);
 	source.tokens->register_token<parse::line_comment>(false);
 	parse_cog::composition::register_syntax(*source.tokens);
@@ -29,28 +29,28 @@ void readCog(choy::Project &proj, choy::Source &source, string buffer) {
 	}
 }
 
-std::vector<choy::TermId> loadCog(choy::Project &proj, choy::Program &prgm, const choy::Source &source) {
+std::vector<bok::TermId> loadCog(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
 	string name = source.path.stem().string();
 	chp::graph g = std::any_cast<chp::graph>(factoryCog(name, source.syntax.get(), source.tokens.get()));
 
-	choy::Prototype proto = choy::Prototype::fromMangled(name, source.modName);
+	bok::Prototype proto = bok::Prototype::fromMangled(name, source.modName);
 	int mod = prgm.getModule(proto.mod);
 
-	choy::TermId id = prgm.getTerm(proto, mod);
-	id.var = prgm.termAt(id).createVariant(choy::Variant("func", g));
+	bok::TermId id = prgm.getTerm(proto, mod);
+	id.var = prgm.termAt(id).createVariant(bok::Variant("func", g));
 	prgm.varAt(id).fromSource = true;
 	return {id};
 }
 
-std::vector<choy::TermId> loadCogw(choy::Project &proj, choy::Program &prgm, const choy::Source &source) {
+std::vector<bok::TermId> loadCogw(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
 	string name = source.path.stem().string();
 	hse::graph g = std::any_cast<hse::graph>(factoryCogw(name, source.syntax.get(), source.tokens.get()));
 
-	choy::Prototype proto = choy::Prototype::fromMangled(name, source.modName);
+	bok::Prototype proto = bok::Prototype::fromMangled(name, source.modName);
 	int mod = prgm.getModule(proto.mod);
 
-	choy::TermId id = prgm.getTerm(proto, mod);
-	id.var   = prgm.termAt(id).createVariant(choy::Variant("proto", g));
+	bok::TermId id = prgm.getTerm(proto, mod);
+	id.var   = prgm.termAt(id).createVariant(bok::Variant("proto", g));
 	prgm.varAt(id).fromSource = true;
 	return {id};
 }

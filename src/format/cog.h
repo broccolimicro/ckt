@@ -1,10 +1,10 @@
 #pragma once
 
-#include <choy/project.h>
+#include <bok/project.h>
 
-void readCog(choy::Project &proj, choy::Source &source, string buffer);
-std::vector<choy::TermId> loadCog(choy::Project &proj, choy::Program &prgm, const choy::Source &source);
-std::vector<choy::TermId> loadCogw(choy::Project &proj, choy::Program &prgm, const choy::Source &source);
+void readCog(bok::Project &proj, bok::Source &source, string buffer);
+std::vector<bok::TermId> loadCog(bok::Project &proj, bok::Program &prgm, const bok::Source &source);
+std::vector<bok::TermId> loadCogw(bok::Project &proj, bok::Program &prgm, const bok::Source &source);
 std::any factoryCog(string name, const parse::syntax *syntax, tokenizer *tokens);
 std::any factoryCogw(string name, const parse::syntax *syntax, tokenizer *tokens);
 

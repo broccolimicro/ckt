@@ -1,6 +1,6 @@
-#include <choy/project.h>
+#include <bok/project.h>
 
 #include <phy/Tech.h>
 #include <phy/Script.h>
 
-phy::Tech *loadASIC(choy::Project &proj);
+phy::Tech *loadASIC(bok::Project &proj);

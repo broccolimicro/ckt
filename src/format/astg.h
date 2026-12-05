@@ -1,10 +1,10 @@
 #pragma once
 
-#include <choy/project.h>
+#include <bok/project.h>
 
-void readAstg(choy::Project &proj, choy::Source &source, string buffer);
-std::vector<choy::TermId> loadAstg(choy::Project &proj, choy::Program &prgm, const choy::Source &source);
-std::vector<choy::TermId> loadAstgw(choy::Project &proj, choy::Program &prgm, const choy::Source &source);
-void writeAstg(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id);
-void writeAstgw(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id);
+void readAstg(bok::Project &proj, bok::Source &source, string buffer);
+std::vector<bok::TermId> loadAstg(bok::Project &proj, bok::Program &prgm, const bok::Source &source);
+std::vector<bok::TermId> loadAstgw(bok::Project &proj, bok::Program &prgm, const bok::Source &source);
+void writeAstg(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id);
+void writeAstgw(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id);
 

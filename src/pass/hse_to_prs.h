@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../choy/builder.h"
-#include <choy/program.h>
-#include <choy/term.h>
+#include "../bok/builder.h"
+#include <bok/program.h>
+#include <bok/term.h>
 
-bool elaborate(const Build &builder, choy::Program &prgm, choy::TermId id);
-bool conflicts(const Build &builder, choy::Program &prgm, choy::TermId id);
-bool encode(const Build &builder, choy::Program &prgm, choy::TermId id);
-bool hseToPrs(Build &builder, choy::Program &prgm, choy::TermId id);
+bool elaborate(const Build &builder, bok::Program &prgm, bok::TermId id);
+bool conflicts(const Build &builder, bok::Program &prgm, bok::TermId id);
+bool encode(const Build &builder, bok::Program &prgm, bok::TermId id);
+bool hseToPrs(Build &builder, bok::Program &prgm, bok::TermId id);

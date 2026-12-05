@@ -8,23 +8,23 @@
 
 #include <flow/func.h>
 
-#include <choy/params.h>
+#include <bok/params.h>
 
-choy::Prototype protoFromInstance(const choy::Program &prgm, const flow::Instance &inst, bool qualify) {
-	std::map<std::string, std::string> params = choy::readParams({inst.comment});
-	choy::Prototype proto = protoFromParam(params);
+bok::Prototype protoFromInstance(const bok::Program &prgm, const flow::Instance &inst, bool qualify) {
+	std::map<std::string, std::string> params = bok::readParams({inst.comment});
+	bok::Prototype proto = protoFromParam(params);
 	if (not proto.empty()) {
 		return proto;
 	}
 
-	proto = choy::Prototype::fromMangled(inst.type);
+	proto = bok::Prototype::fromMangled(inst.type);
 
 	if (qualify) {
 		proto.qualified = true;
 		for (auto j : inst.ports) {
-			proto.args.push_back(choy::Typename("chan"));
+			proto.args.push_back(bok::Typename("chan"));
 		}
-		proto.argsHash = choy::getHash(proto.args);
+		proto.argsHash = bok::getHash(proto.args);
 	}
 	return proto;
 }

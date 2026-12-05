@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../choy/builder.h"
-#include <choy/program.h>
-#include <choy/term.h>
+#include "../bok/builder.h"
+#include <bok/program.h>
+#include <bok/term.h>
 
-bool flatten(const Build &builder, choy::Program &prgm, choy::TermId id);
-bool decompose(Build &builder, choy::Program &prgm, choy::TermId id);
-bool chpToFlow(Build &builder, choy::Program &prgm, choy::TermId id);
+bool flatten(const Build &builder, bok::Program &prgm, bok::TermId id);
+bool decompose(Build &builder, bok::Program &prgm, bok::TermId id);
+bool chpToFlow(Build &builder, bok::Program &prgm, bok::TermId id);
 

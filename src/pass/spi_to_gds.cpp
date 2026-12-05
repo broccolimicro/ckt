@@ -9,11 +9,11 @@
 #include <sch/Tapeout.h>
 #include <sch/Placer.h>
 
-#include <choy/params.h>
-#include <interpret_choy/export.h>
+#include <bok/params.h>
+#include <interpret_bok/export.h>
 #include <common/timer.h>
 
-bool mapCells(Build &builder, choy::Program &prgm, choy::TermId id) {
+bool mapCells(Build &builder, bok::Program &prgm, bok::TermId id) {
 	if (not id.hasVar() or not builder.get(Build::MAP)
 		or prgm.varAt(id).meta.dialect != "spice") {
 		return false;
@@ -32,31 +32,31 @@ bool mapCells(Build &builder, choy::Program &prgm, choy::TermId id) {
 	}
 
 	vector<sch::Subckt> cells = sch::mapCells(*tech, ckt, builder.progress);
-	id.var = prgm.termAt(id).createVariant(choy::Variant("spice", ckt, id.var));
+	id.var = prgm.termAt(id).createVariant(bok::Variant("spice", ckt, id.var));
 	prgm.varAt(id).meta.set("spi.mapped");
 	builder.push(prgm, id);
 
-	// Load the cells into choy as terms
+	// Load the cells into bok as terms
 	// Loop through all subckt instantiations and make sure they have a term in
-	// the choy program, and then add them to the todo list for the builder.
+	// the bok program, and then add them to the todo list for the builder.
 	for (auto &cell : cells) {
 		std::string originalName = cell.name;
 		std::string baseName = "cell_" + encodeBase32(cell.id);
 
 		int mod = prgm.getModule(builder.proj.tech.name);
-		choy::Decl decl = declFromSubckt(prgm, cell, baseName);
-		cell.comment = choy::writeParams(declToParams(prgm, decl));
+		bok::Decl decl = declFromSubckt(prgm, cell, baseName);
+		cell.comment = bok::writeParams(declToParams(prgm, decl));
 
 		// Create the term and schedule it for compilation
 		int step = 0;
-		choy::TermId cellId;
-		choy::Prototype proto;
+		bok::TermId cellId;
+		bok::Prototype proto;
 		while (true) {
 			cellId = prgm.getTerm(mod, decl);
 			proto = prgm.getPrototype(cellId);
 			cell.name = proto.mangle();
 			if (prgm.termAt(cellId).variants.empty()) {
-				cellId.var = prgm.termAt(cellId).createVariant(choy::Variant("spice", cell));
+				cellId.var = prgm.termAt(cellId).createVariant(bok::Variant("spice", cell));
 				prgm.varAt(cellId).meta.set("spi.cell");
 				builder.push(prgm, cellId);
 				break;
@@ -76,7 +76,7 @@ bool mapCells(Build &builder, choy::Program &prgm, choy::TermId id) {
 		for (auto i = mapped.inst.begin(); i != mapped.inst.end(); i++) {
 			if (i->type == originalName) {
 				i->type = cell.name;
-				i->comment = choy::writeParams(protoToParams(proto));
+				i->comment = bok::writeParams(protoToParams(proto));
 			}
 		}
 	}
@@ -85,18 +85,18 @@ bool mapCells(Build &builder, choy::Program &prgm, choy::TermId id) {
 
 struct SchLinker : sch::Linker {
 	const phy::Tech &tech;
-	choy::Program &prgm;
+	bok::Program &prgm;
 	int mod;
 
-	SchLinker(const phy::Tech &tech, choy::Program &prgm, int mod) : tech(tech), prgm(prgm) {
+	SchLinker(const phy::Tech &tech, bok::Program &prgm, int mod) : tech(tech), prgm(prgm) {
 		this->mod = mod;
 	}
 	~SchLinker() {}
 
 	sch::Implementation find(const sch::Instance &inst) override {
 		sch::Implementation result;
-		choy::Prototype proto = protoFromInstance(prgm, inst, false);
-		std::vector<choy::TermId> terms = prgm.findTerms(proto, mod);
+		bok::Prototype proto = protoFromInstance(prgm, inst, false);
+		std::vector<bok::TermId> terms = prgm.findTerms(proto, mod);
 		if (terms.empty() or not prgm.termValid(terms[0])) {
 			error("", "unable to link '" + proto.to_string() + "'", __FILE__, __LINE__);
 			//prgm.print();
@@ -105,14 +105,14 @@ struct SchLinker : sch::Linker {
 			warning("", "ambiguous instance '" + proto.to_string() + "'", __FILE__, __LINE__);
 		}
 
-		choy::Term &term = prgm.termAt(terms[0]);
+		bok::Term &term = prgm.termAt(terms[0]);
 		proto = prgm.getPrototype(term.decl, prgm.mods[mod].name);
 
 		int i = term.rfindVariant("spice");
 		int j = term.rfindVariant("layout");
 
 		if (j < 0 or j >= (int)term.variants.size()) {
-			j = term.createVariant(choy::Variant("layout", phy::Layout(tech, proto.mangle(true)), i));
+			j = term.createVariant(bok::Variant("layout", phy::Layout(tech, proto.mangle(true)), i));
 		}
 
 		if (i >= 0 and i < (int)term.variants.size()) {
@@ -127,7 +127,7 @@ struct SchLinker : sch::Linker {
 	}
 };
 
-bool spiToGds(Build &builder, choy::Program &prgm, choy::TermId id) {
+bool spiToGds(Build &builder, bok::Program &prgm, bok::TermId id) {
 	if (not id.hasVar()
 		or prgm.varAt(id).meta.dialect != "spice") {
 		printf("not spice\n");
@@ -164,10 +164,10 @@ bool spiToGds(Build &builder, choy::Program &prgm, choy::TermId id) {
 			fflush(stdout);
 		}
 		Timer tmr;
-		choy::Term &term = prgm.termAt(id);
-		choy::Prototype proto = prgm.getPrototype(term.decl, prgm.mods[id.mod].name);
+		bok::Term &term = prgm.termAt(id);
+		bok::Prototype proto = prgm.getPrototype(term.decl, prgm.mods[id.mod].name);
 
-		id.var = term.createVariant(choy::Variant("layout", phy::Layout(*tech, proto.mangle(true)), id.var));
+		id.var = term.createVariant(bok::Variant("layout", phy::Layout(*tech, proto.mangle(true)), id.var));
 		phy::Layout &macro = term.variants[id.var].as<phy::Layout>();
 
 		SchLinker linker(*tech, prgm, id.mod);
@@ -177,7 +177,7 @@ bool spiToGds(Build &builder, choy::Program &prgm, choy::TermId id) {
 		prob.solve();
 		prob.save(macro);
 
-		declToParam(macro.properties, prgm, term.decl, "choy.");
+		declToParam(macro.properties, prgm, term.decl, "bok.");
 
 		prgm.varAt(id).meta.set("gds.place");
 		builder.push(prgm, id);
@@ -186,18 +186,18 @@ bool spiToGds(Build &builder, choy::Program &prgm, choy::TermId id) {
 		}
 		return true;
 	} else if (ckt.mos.empty() and ckt.inst.empty()) {
-		choy::Term &term = prgm.termAt(id);
-		choy::Prototype proto = prgm.getPrototype(term.decl, prgm.mods[id.mod].name);
+		bok::Term &term = prgm.termAt(id);
+		bok::Prototype proto = prgm.getPrototype(term.decl, prgm.mods[id.mod].name);
 		warning("", "found blackbox \"" + proto.to_string() + "\"", __FILE__, __LINE__);
 
 		phy::Layout macro(*tech, proto.mangle(true));
-		declToParam(macro.properties, prgm, term.decl, "choy.");
+		declToParam(macro.properties, prgm, term.decl, "bok.");
 
-		id.var = term.createVariant(choy::Variant("layout", macro, id.var));
+		id.var = term.createVariant(bok::Variant("layout", macro, id.var));
 		return true;
 	} else {
-		choy::Term &term = prgm.termAt(id);
-		choy::Prototype proto = prgm.getPrototype(term.decl, prgm.mods[id.mod].name);
+		bok::Term &term = prgm.termAt(id);
+		bok::Prototype proto = prgm.getPrototype(term.decl, prgm.mods[id.mod].name);
 		error("", "no support for mixed macro/micro layout in \"" + proto.to_string() + "\"", __FILE__, __LINE__);
 		return false;
 	}

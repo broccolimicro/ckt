@@ -8,16 +8,16 @@
 #include <parse/default/line_comment.h>
 #include <parse/default/new_line.h>
 
-#include <parse_choy/source.h>
+#include <parse_bok/source.h>
 #include <parse_astg/factory.h>
 #include <parse_cog/factory.h>
 #include <parse_chp/factory.h>
 #include <parse_prs/factory.h>
 #include <parse_spice/factory.h>
 
-#include <choy/project.h>
+#include <bok/project.h>
 
-#include "src/choy/builder.h"
+#include "src/bok/builder.h"
 
 #include "src/format.h"
 
@@ -26,8 +26,8 @@
 const std::filesystem::path TEST_DIR = absolute(std::filesystem::current_path() / "tests");
 
 struct BuilderTest : ::testing::TestWithParam<std::string> {
-	choy::Project proj;
-	choy::Program prgm;                         
+	bok::Project proj;
+	bok::Program prgm;                         
 
 	BuilderTest() : proj(TEST_DIR) {
 	}
@@ -74,13 +74,13 @@ struct BuilderTest : ::testing::TestWithParam<std::string> {
 
 TEST_P(BuilderTest, buildProcess) {
 	std::string protoStr = GetParam();
-	choy::Prototype proto(protoStr);
+	bok::Prototype proto(protoStr);
 	printf("%s\n", proto.to_string().c_str());
 
 	proj.incl(proto.mod);                        
 	proj.load(prgm);
 
-	std::vector<choy::TermId> procs = prgm.findTerms(proto);
+	std::vector<bok::TermId> procs = prgm.findTerms(proto);
 	Build builder(proj);
 	builder.testDecompose = true;
 	builder.build(prgm);

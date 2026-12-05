@@ -5,13 +5,13 @@
 
 #include <filesystem>
 
-#include <interpret_choy/export.h>
+#include <interpret_bok/export.h>
 
 using namespace std::filesystem;
 
 namespace cell {
 
-void export_cell(std::string path, const phy::Tech &tech, const choy::Term &term) {
+void export_cell(std::string path, const phy::Tech &tech, const bok::Term &term) {
 	bool spiceFound = false;
 	bool layoutFound = false;
 	string cellPath = path + "/" + term.decl.name;
@@ -30,7 +30,7 @@ void export_cell(std::string path, const phy::Tech &tech, const choy::Term &term
 	}
 }
 
-void export_cells(std::string path, const phy::Tech &tech, const choy::Module &mod) {
+void export_cells(std::string path, const phy::Tech &tech, const bok::Module &mod) {
 	if (not filesystem::exists(path)) {
 		filesystem::create_directory(path);
 	}
@@ -41,7 +41,7 @@ void export_cells(std::string path, const phy::Tech &tech, const choy::Module &m
 	}
 }
 
-void export_cells(std::string path, const phy::Tech &tech, const choy::Program &prgm) {
+void export_cells(std::string path, const phy::Tech &tech, const bok::Program &prgm) {
 	if (not filesystem::exists(path)) {
 		filesystem::create_directory(path);
 	}
@@ -51,7 +51,7 @@ void export_cells(std::string path, const phy::Tech &tech, const choy::Program &
 }
 
 // returns whether the cell was imported
-bool import_cell(std::string path, const phy::Tech &tech, const choy::Program &prgm, choy::Term &term, array<int, 2> *idx, bool progress, bool debug) {
+bool import_cell(std::string path, const phy::Tech &tech, const bok::Program &prgm, bok::Term &term, array<int, 2> *idx, bool progress, bool debug) {
 	string cellPath = path + "/" + term.decl.name+".gds";
 	if (progress) {
 		printf("  %s...", term.decl.name.c_str());
@@ -117,7 +117,7 @@ bool import_cell(std::string path, const phy::Tech &tech, const choy::Program &p
 		}
 		if (imported) {
 			macro.trace();
-			phyIdx = term.createVariant(choy::Variant("layout", macro, spiIdx));
+			phyIdx = term.createVariant(bok::Variant("layout", macro, spiIdx));
 			if (idx != nullptr) {
 				*idx = {spiIdx, phyIdx};
 			}
@@ -146,9 +146,9 @@ bool import_cell(std::string path, const phy::Tech &tech, const choy::Program &p
 
 			genDelay = tmr.since();
 			if (gdsNet.compare(spiNet) == 0) {
-				macro.properties.insert({"!choy decl", parse_choy::export_decl(prgm, term.decl).to_string()});
+				macro.properties.insert({"!bok decl", parse_bok::export_decl(prgm, term.decl).to_string()});
 				printf("%sGENERATED %d DBUNIT2 AREA%s]\t(%gs %gs)\n", KGRN, macro.box.area(), KNRM, searchDelay, genDelay);
-				phyIdx = term.createVariant(choy::Variant("layout", macro, spiIdx));
+				phyIdx = term.createVariant(bok::Variant("layout", macro, spiIdx));
 			} else {
 				printf("%sFAILED LVS%s]\t(%gs %gs)\n", KRED, KNRM, searchDelay, genDelay);
 				if (debug) {
@@ -164,7 +164,7 @@ bool import_cell(std::string path, const phy::Tech &tech, const choy::Program &p
 	return false;
 }
 
-void update_library(std::string path, const phy::Tech &tech, const choy::Program &prgm, choy::Module &mod, bool progress, bool debug) {
+void update_library(std::string path, const phy::Tech &tech, const bok::Program &prgm, bok::Module &mod, bool progress, bool debug) {
 	bool libFound = filesystem::exists(path);
 	if (progress) {
 		printf("Load cell layouts:\n");

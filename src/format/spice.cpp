@@ -16,57 +16,57 @@
 
 #include "../back/asic.h"
 
-#include <choy/params.h>
+#include <bok/params.h>
 
-void guessPorts(choy::Prototype &proto, const sch::Subckt &ckt) {
+void guessPorts(bok::Prototype &proto, const sch::Subckt &ckt) {
 	// All of the ports in a cell are wires
-	choy::Typename wireType("wire");
+	bok::Typename wireType("wire");
 	for (int j : ckt.ports) {
 		proto.args.push_back(wireType);
 	}
 	proto.hashArgs();
 }
 
-choy::Decl declFromSubckt(const choy::Program &prgm, const sch::Subckt &ckt, std::string name) {
-	choy::TypeId wireType(prgm.global, prgm.mods[prgm.global].findType("wire"));
-	choy::Typename wireName("wire");
+bok::Decl declFromSubckt(const bok::Program &prgm, const sch::Subckt &ckt, std::string name) {
+	bok::TypeId wireType(prgm.global, prgm.mods[prgm.global].findType("wire"));
+	bok::Typename wireName("wire");
 
-	choy::Decl decl;
+	bok::Decl decl;
 	decl.name = ckt.name;
 	if (not name.empty()) {
 		decl.name = name;
 	}
-	vector<choy::Typename> args;
+	vector<bok::Typename> args;
 	for (int j : ckt.ports) {
-		decl.args.push_back(choy::Instance(wireType, ckt.nets[j].name));
+		decl.args.push_back(bok::Instance(wireType, ckt.nets[j].name));
 		args.push_back(wireName);
 	}
-	decl.argsHash = choy::getHash(args);
+	decl.argsHash = bok::getHash(args);
 	decl.hashed = true;
 	decl.qualified = true;
 	return decl;
 }
 
-choy::Prototype protoFromInstance(const choy::Program &prgm, const sch::Instance &inst, bool qualify) {
-	std::map<std::string, std::string> params = choy::readParams({inst.comment});
-	choy::Prototype proto = protoFromParam(params);
+bok::Prototype protoFromInstance(const bok::Program &prgm, const sch::Instance &inst, bool qualify) {
+	std::map<std::string, std::string> params = bok::readParams({inst.comment});
+	bok::Prototype proto = protoFromParam(params);
 	if (not proto.empty()) {
 		return proto;
 	}
 
-	proto = choy::Prototype::fromMangled(inst.type);
+	proto = bok::Prototype::fromMangled(inst.type);
 
 	if (qualify) {
 		proto.qualified = true;
 		for (int j : inst.ports) {
-			proto.args.push_back(choy::Typename("wire"));
+			proto.args.push_back(bok::Typename("wire"));
 		}
-		proto.argsHash = choy::getHash(proto.args);
+		proto.argsHash = bok::getHash(proto.args);
 	}
 	return proto;
 }
 
-void readSpice(choy::Project &proj, choy::Source &source, string buffer) {
+void readSpice(bok::Project &proj, bok::Source &source, string buffer) {
 	phy::Tech *tech = loadASIC(proj);
 	if (not tech) {
 		return;
@@ -82,31 +82,31 @@ void readSpice(choy::Project &proj, choy::Source &source, string buffer) {
 	}
 }
 
-std::vector<choy::TermId> loadSpice(choy::Project &proj, choy::Program &prgm, const choy::Source &source) {
-	std::vector<choy::TermId> result;
+std::vector<bok::TermId> loadSpice(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
+	std::vector<bok::TermId> result;
 	phy::Tech *tech = loadASIC(proj);
 	if (not tech) {
 		return result;
 	}
 
-	choy::TypeId wireType(prgm.global, prgm.mods[prgm.global].findType("wire"));
+	bok::TypeId wireType(prgm.global, prgm.mods[prgm.global].findType("wire"));
 
 	std::vector<sch::Subckt> lst;
 	sch::import_netlist(*tech, lst, *(parse_spice::netlist*)source.syntax.get(), source.tokens.get());
 
 	for (auto &ckt : lst) {
-		choy::Prototype proto = choy::Prototype::fromMangled(ckt.name);
+		bok::Prototype proto = bok::Prototype::fromMangled(ckt.name);
 		if (proto.mod.empty()) {
 			proto.mod = source.modName;
 		}
 		int mod = prgm.getModule(proto.mod);
 
-		choy::TermId id;
+		bok::TermId id;
 
 		// First, check the metadata to see if we can extract the type information
-		std::map<std::string, std::string> params = choy::readParams({ckt.comment});
+		std::map<std::string, std::string> params = bok::readParams({ckt.comment});
 		if (not params.empty()) {
-			choy::Decl decl = declFromParam(prgm, params, "", mod);
+			bok::Decl decl = declFromParam(prgm, params, "", mod);
 			if (not decl.name.empty()) {
 				id = prgm.getTerm(mod, decl);
 			}
@@ -123,7 +123,7 @@ std::vector<choy::TermId> loadSpice(choy::Project &proj, choy::Program &prgm, co
 
 		if (prgm.termValid(id)) {
 			auto &term = prgm.termAt(id);
-			id.var   = term.createVariant(choy::Variant("spice", ckt));
+			id.var   = term.createVariant(bok::Variant("spice", ckt));
 			prgm.varAt(id).fromSource = true;
 			// Look for the parent
 			for (int i = id.var-1; i >= 0; i--) {
@@ -148,7 +148,7 @@ std::vector<choy::TermId> loadSpice(choy::Project &proj, choy::Program &prgm, co
 	return result;
 }
 
-void writeSpice(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id) {
+void writeSpice(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id) {
 	static std::set<std::string> prev;
 
 	phy::Tech *tech = loadASIC(proj);
@@ -178,10 +178,10 @@ void writeSpice(fs::path path, choy::Project &proj, const choy::Filetype &lang, 
 	fclose(fptr);
 }
 
-std::vector<choy::Prototype> linkSpice(const choy::Project &proj, const choy::Program &prgm, choy::TermId id) {
+std::vector<bok::Prototype> linkSpice(const bok::Project &proj, const bok::Program &prgm, bok::TermId id) {
 	sch::Subckt ckt = prgm.varAt(id).as<sch::Subckt>();
 
-	std::vector<choy::Prototype> result;
+	std::vector<bok::Prototype> result;
 	for (const sch::Instance &inst : ckt.inst) {
 		result.push_back(protoFromInstance(prgm, inst, false));
 	}

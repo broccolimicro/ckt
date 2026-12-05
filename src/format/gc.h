@@ -1,9 +1,9 @@
 #pragma once
 
-#include <choy/project.h>
+#include <bok/project.h>
 
-void readGc(choy::Project &proj, choy::Source &source, string buffer);
-std::vector<choy::TermId> loadGc(choy::Project &proj, choy::Program &prgm, const choy::Source &source);
-void writeGc(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id);
+void readGc(bok::Project &proj, bok::Source &source, string buffer);
+std::vector<bok::TermId> loadGc(bok::Project &proj, bok::Program &prgm, const bok::Source &source);
+void writeGc(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id);
 std::any factoryGc(string name, const parse::syntax *syntax, tokenizer *tokens);
 

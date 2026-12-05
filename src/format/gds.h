@@ -1,7 +1,7 @@
 #pragma once
 
-#include <choy/project.h>
+#include <bok/project.h>
 
-std::vector<choy::TermId> loadGds(choy::Project &proj, choy::Program &prgm, const choy::Source &source);
-void writeGds(fs::path path, choy::Project &proj, const choy::Filetype &lang, const choy::Program &prgm, choy::TermId id);
+std::vector<bok::TermId> loadGds(bok::Project &proj, bok::Program &prgm, const bok::Source &source);
+void writeGds(fs::path path, bok::Project &proj, const bok::Filetype &lang, const bok::Program &prgm, bok::TermId id);
 

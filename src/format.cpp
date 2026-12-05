@@ -5,7 +5,7 @@
 #include <parse/default/line_comment.h>
 #include <parse/default/new_line.h>
 
-#include <parse_choy/source.h>
+#include <parse_bok/source.h>
 #include <parse_astg/factory.h>
 #include <parse_cog/factory.h>
 #include <parse_gc/factory.h>
@@ -14,7 +14,7 @@
 #include <parse_spice/factory.h>
 
 
-#include <interpret_choy/import.h>
+#include <interpret_bok/import.h>
 
 #include "format/cog.h"
 #include "format/gc.h"
@@ -22,10 +22,10 @@
 #include "format/gds.h"
 #include "format/verilog.h"
 #include "format/prs.h"
-#include "format/choy.h"
+#include "format/bok.h"
 #include "format/astg.h"
 
-void loadAllFormats(choy::Project &proj) {
+void loadAllFormats(bok::Project &proj) {
 	proj.pushDialect("func", parse_cog::factory, factoryCog, nullptr);
 	proj.pushDialect("struct", parse_gc::factory, factoryGc, nullptr);
 	proj.pushDialect("proto", parse_cog::factory, factoryCogw, nullptr);
@@ -36,14 +36,14 @@ void loadAllFormats(choy::Project &proj) {
 	proj.pushDialect("func", parse::factory(), nullptr, nullptr);
 	proj.pushDialect("proto", parse::factory(), nullptr, nullptr);
 
-	proj.pushFiletype("", "ch", readWv, loadWv, nullptr, choy::Filetype::MODULE);
+	proj.pushFiletype("", "bok", readWv, loadWv, nullptr, bok::Filetype::MODULE);
 	proj.pushFiletype("func", "cog", readCog, loadCog);
 	proj.pushFiletype("struct", "gc", readGc, loadGc, writeGc);
 	proj.pushFiletype("proto", "cogw", readCog, loadCogw);
 	proj.pushFiletype("circ", "prs", readPrs, loadPrs, writePrs);
-	proj.pushFiletype("spice", "spi", readSpice, loadSpice, writeSpice, choy::Filetype::MODULE);
+	proj.pushFiletype("spice", "spi", readSpice, loadSpice, writeSpice, bok::Filetype::MODULE);
 	proj.pushFiletype("verilog", "v", nullptr, nullptr, writeVerilog);
-	proj.pushFiletype("layout", "gds", nullptr, loadGds, writeGds, choy::Filetype::PROJECT);
+	proj.pushFiletype("layout", "gds", nullptr, loadGds, writeGds, bok::Filetype::PROJECT);
 	proj.pushFiletype("func", "astg", readAstg, loadAstg, writeAstg);
 	proj.pushFiletype("proto", "astgw", readAstg, loadAstgw, writeAstgw);
 }
