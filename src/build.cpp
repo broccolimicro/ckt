@@ -55,7 +55,7 @@ void build_help() {
 	printf("\n");
 
 	printf("Supported file formats:\n");
-	printf(" *.bok           a Go-like programming language called Choy\n");
+	printf(" *.bok           a Go-like programming language called Bok\n");
 	printf(" *.chp          a data-level process calculi called Communicating Hardware Processes\n");
 	printf(" *.hse          a wire-level process calculi called Hand-Shaking Expansions\n");
 	printf(" *.prs          production rules\n");
