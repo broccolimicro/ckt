@@ -60,8 +60,12 @@ std::vector<bok::TermId> loadCogw(bok::Project &proj, bok::Program &prgm, const 
 std::any factoryCog(const bok::Decl &decl, const parse::syntax *syntax, tokenizer *tokens) {
 	chp::graph g;
 	g.name = decl.name;
+	for (const auto &inst : decl.args) {
+		g.create(chp::Symbol(arithmetic::InstanceTemplate(inst.name), 0));
+	}
+
 	if (syntax != nullptr) {
-		chp::import_chp(g, *(const parse_cog::composition *)syntax, tokens, true);
+		chp::import_chp(g, *(const parse_cog::composition *)syntax, tokens);
 		g.post_process(true);
 	}
 	return g;
@@ -70,8 +74,12 @@ std::any factoryCog(const bok::Decl &decl, const parse::syntax *syntax, tokenize
 std::any factoryCogw(const bok::Decl &decl, const parse::syntax *syntax, tokenizer *tokens) {
 	hse::graph g;
 	g.name = decl.name;
+	for (const auto &inst : decl.args) {
+		g.create(hse::net(inst.name, 0));
+	}
+
 	if (syntax != nullptr) {
-		hse::import_hse(g, *(const parse_cog::composition *)syntax, tokens, true);
+		hse::import_hse(g, *(const parse_cog::composition *)syntax, tokens);
 		g.post_process(true);
 		g.check_variables();
 	}
