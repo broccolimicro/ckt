@@ -36,7 +36,7 @@ void loadAllFormats(bok::Project &proj) {
 	proj.pushDialect("func", parse::factory(), nullptr, nullptr);
 	proj.pushDialect("proto", parse::factory(), nullptr, nullptr);
 
-	proj.pushFiletype("", "bok", readWv, loadWv, nullptr, bok::Filetype::MODULE);
+	proj.pushFiletype("", "bok", readBok, loadBok, nullptr, bok::Filetype::MODULE);
 	proj.pushFiletype("func", "cog", readCog, loadCog);
 	proj.pushFiletype("struct", "gc", readGc, loadGc, writeGc);
 	proj.pushFiletype("proto", "cogw", readCog, loadCogw);

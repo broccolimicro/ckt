@@ -9,7 +9,7 @@
 
 #include <interpret_bok/import.h>
 
-void readWv(bok::Project &proj, bok::Source &source, string buffer) {
+void readBok(bok::Project &proj, bok::Source &source, string buffer) {
 	source.tokens->register_token<parse::block_comment>(false);
 	source.tokens->register_token<parse::line_comment>(false);
 	parse_bok::source::register_syntax(*source.tokens, &proj);
@@ -32,7 +32,7 @@ void readWv(bok::Project &proj, bok::Source &source, string buffer) {
 	}
 }
 
-std::vector<bok::TermId> loadWv(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
+std::vector<bok::TermId> loadBok(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
 	int index = prgm.getModule(source.modName);
 	// load symbols to break dependency chains
 	import_symbols(prgm, index, *(parse_bok::source*)source.syntax.get(), source.tokens.get());

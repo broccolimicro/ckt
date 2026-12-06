@@ -54,9 +54,9 @@ void writeGc(fs::path path, bok::Project &proj, const bok::Filetype &lang, const
 	fout.close();
 }
 
-std::any factoryGc(string name, const parse::syntax *syntax, tokenizer *tokens) {
+std::any factoryGc(const bok::Decl &decl, const parse::syntax *syntax, tokenizer *tokens) {
 	gc::GuardedCommands rules;
-	rules.name = name;
+	rules.name = decl.name;
 	if (syntax != nullptr) {
 		gc::import_rule_set(*(const parse_gc::rule_set *)syntax, rules, 0, tokens, true);
 	}

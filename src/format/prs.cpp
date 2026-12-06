@@ -53,9 +53,9 @@ void writePrs(fs::path path, bok::Project &proj, const bok::Filetype &lang, cons
 	fout.close();
 }
 
-std::any factoryPrs(string name, const parse::syntax *syntax, tokenizer *tokens) {
+std::any factoryPrs(const bok::Decl &decl, const parse::syntax *syntax, tokenizer *tokens) {
 	prs::production_rule_set pr;
-	pr.name = name;
+	pr.name = decl.name;
 	if (syntax != nullptr) {
 		prs::import_production_rule_set(*(const parse_prs::production_rule_set *)syntax, pr, -1, -1, prs::attributes(), 0, tokens, true);
 	}

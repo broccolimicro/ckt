@@ -31,12 +31,13 @@ void readCog(bok::Project &proj, bok::Source &source, string buffer) {
 
 std::vector<bok::TermId> loadCog(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
 	string name = source.path.stem().string();
-	chp::graph g = std::any_cast<chp::graph>(factoryCog(name, source.syntax.get(), source.tokens.get()));
-
 	bok::Prototype proto = bok::Prototype::fromMangled(name, source.modName);
 	int mod = prgm.getModule(proto.mod);
 
 	bok::TermId id = prgm.getTerm(proto, mod);
+
+	chp::graph g = std::any_cast<chp::graph>(factoryCog(prgm.termAt(id).decl, source.syntax.get(), source.tokens.get()));
+
 	id.var = prgm.termAt(id).createVariant(bok::Variant("func", g));
 	prgm.varAt(id).fromSource = true;
 	return {id};
@@ -44,20 +45,21 @@ std::vector<bok::TermId> loadCog(bok::Project &proj, bok::Program &prgm, const b
 
 std::vector<bok::TermId> loadCogw(bok::Project &proj, bok::Program &prgm, const bok::Source &source) {
 	string name = source.path.stem().string();
-	hse::graph g = std::any_cast<hse::graph>(factoryCogw(name, source.syntax.get(), source.tokens.get()));
-
 	bok::Prototype proto = bok::Prototype::fromMangled(name, source.modName);
 	int mod = prgm.getModule(proto.mod);
 
 	bok::TermId id = prgm.getTerm(proto, mod);
+
+	hse::graph g = std::any_cast<hse::graph>(factoryCogw(prgm.termAt(id).decl, source.syntax.get(), source.tokens.get()));
+
 	id.var   = prgm.termAt(id).createVariant(bok::Variant("proto", g));
 	prgm.varAt(id).fromSource = true;
 	return {id};
 }
 
-std::any factoryCog(string name, const parse::syntax *syntax, tokenizer *tokens) {
+std::any factoryCog(const bok::Decl &decl, const parse::syntax *syntax, tokenizer *tokens) {
 	chp::graph g;
-	g.name = name;
+	g.name = decl.name;
 	if (syntax != nullptr) {
 		chp::import_chp(g, *(const parse_cog::composition *)syntax, tokens, true);
 		g.post_process(true);
@@ -65,9 +67,9 @@ std::any factoryCog(string name, const parse::syntax *syntax, tokenizer *tokens)
 	return g;
 }
 
-std::any factoryCogw(string name, const parse::syntax *syntax, tokenizer *tokens) {
+std::any factoryCogw(const bok::Decl &decl, const parse::syntax *syntax, tokenizer *tokens) {
 	hse::graph g;
-	g.name = name;
+	g.name = decl.name;
 	if (syntax != nullptr) {
 		hse::import_hse(g, *(const parse_cog::composition *)syntax, tokens, true);
 		g.post_process(true);
