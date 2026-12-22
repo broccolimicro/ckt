@@ -84,7 +84,7 @@ chp::graph importCHPFromCogString(const string &cog) {
 	if (tokens.decrement(__FILE__, __LINE__)) {
 		parse_cog::composition syntax(tokens);
 		//cout << "===>" << syntax.to_string() << endl;  // for debugging parse vs interpret
-		chp::import_chp(g, syntax, &tokens, true);
+		chp::import_chp(g, syntax, &tokens);
 	}
 
 	return g;
