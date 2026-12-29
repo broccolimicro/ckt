@@ -1,5 +1,8 @@
-msg=0
+var int end=0
 while {
+    var chan in, logger
+    var int msg
+
 	msg = in.recv()
 	await msg==end {
 		skip

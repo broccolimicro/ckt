@@ -1,5 +1,5 @@
 region 1 {
-	i=0; n=8
+	var int n=8; i=0
 	while {
 		i=i+1
 	}

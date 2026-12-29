@@ -1,5 +1,9 @@
-WIDTH=16
+var int WIDTH = 8
+
 while {
+    var chan Ad, Bd, Ac, Bc, Sc, Sd
+    var int s, co, ci
+
 	s = (Ad.probe() + Bd.probe() + ci) % pow(2, WIDTH) and
 	co = (Ad.probe() + Bd.probe() + ci) / pow(2, WIDTH)
 

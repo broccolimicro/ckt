@@ -1,3 +1,4 @@
 while {
+    var chan L, R
 	R.send(L.recv())
 }

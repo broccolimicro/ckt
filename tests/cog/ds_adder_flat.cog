@@ -1,5 +1,8 @@
-WIDTH = 8
+var int WIDTH = 8
 while {
+    var chan Ad, Ac, Bd, Bc, Sd, Sc
+    var int ci, s, co
+
 	await Ac.probe()==0 & Bc.probe()==0 {
 		Sc.send(0) and Sd.send((Ad.probe() + Bd.probe() + ci) % pow(2, WIDTH))
 		ci = (Ad.probe() + Bd.probe() + ci) / pow(2, WIDTH)

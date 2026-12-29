@@ -1,4 +1,7 @@
 while {
+    var chan L0, L1, C, R
+    var int c, l
+    
 	c = C.recv()
 	await c == 0 {
 		l = L0.recv()

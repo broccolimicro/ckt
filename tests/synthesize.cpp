@@ -186,21 +186,23 @@ parse_verilog::module_def synthesizeVerilogFromFunc(const flow::Func &func) {
 	EXPECT_NO_THROW(write_verilog_file(verilog, export_filename));
 
 	// Validate branches
-	size_t branch_count = func.conds.size();
-	int branch_reg_width = std::bit_width(branch_count) - 1;
-	if (branch_count > 2) {
-		EXPECT_SUBSTRING(verilog, "reg [" + std::to_string(branch_reg_width) + ":0] branch_id;");
-	} else {
-		EXPECT_SUBSTRING(verilog, "reg branch_id;");
-	}
-	for (size_t i = 0; i < branch_count; i++) {
-		EXPECT_SUBSTRING(verilog, "branch_id <= " + std::to_string(i) + ";");
+	for (const auto &cond : func.conds) {
+		EXPECT_LT(cond.uid, func.nets.size());
+		if (cond.uid >= func.nets.size()) {
+			continue;
+		}
+		const string &name = func.nets[cond.uid].name;
+		EXPECT_SUBSTRING(verilog, "wire " + name + "_valid;");
+		EXPECT_SUBSTRING(verilog, "wire " + name + "_ready;");
+		EXPECT_SUBSTRING(verilog, "assign " + name + "_valid = ");
+		EXPECT_SUBSTRING(verilog, "assign " + name + "_ready = ");
 	}
 
 	return mod_v;
 }
 
 
+// TODO(barrett.tieman): real bug with verilog template
 TEST(CogToVerilog, Counter) {
 	flow::Func func_expected;
 	func_expected.name = "counter";
@@ -208,7 +210,7 @@ TEST(CogToVerilog, Counter) {
 	Operand i = func_expected.pushNet("i", flow::Type(flow::Type::FIXED, WIDTH), flow::Net::REG);
 	Expression expr_i(i);
 
-	int branch0 = func_expected.pushCond(arithmetic::Expression::boolOf(true));
+	int branch0 = func_expected.pushCond(Expression::vdd());
 	func_expected.conds[branch0].mem(i, expr_i + 1);
 
 	flow::Func func_real = testFuncSynthesisFromCog(func_expected);
@@ -216,6 +218,9 @@ TEST(CogToVerilog, Counter) {
 }
 
 
+
+// branch should resolve to wire level
+// do not accept double ident
 TEST(CogToVerilog, Buffer) {
 	flow::Func func_expected;
 	func_expected.name = "buffer";
@@ -223,16 +228,17 @@ TEST(CogToVerilog, Buffer) {
 	Operand R = func_expected.pushNet("R", flow::Type(flow::Type::TypeName::FIXED, WIDTH), flow::Net::OUT);
 	Expression expr_L(L);
 
-	int branch0 = func_expected.pushCond(Expression::boolOf(true));
+	int branch0 = func_expected.pushCond(Expression::vdd());
 	func_expected.conds[branch0].req(R, expr_L);
 	func_expected.conds[branch0].ack(L);
 
 	flow::Func func_real = testFuncSynthesisFromCog(func_expected);
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
-	EXPECT_SUBSTRING(verilog, "R_state <= L_data;");
+	EXPECT_SUBSTRING(verilog, "R_data_reg <= L_data;");
 }
 
 
+// TODO(barrett.tieman): $true bug atleast
 TEST(CogToVerilog, Receiver) {
 	flow::Func func_expected;
 	func_expected.name = "receiver";
@@ -256,7 +262,7 @@ TEST(CogToVerilog, Receiver) {
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
 }
 
-
+// TODO: add a type system
 TEST(CogToVerilog, TrafficLight) {
 	flow::Func func_expected;
 	func_expected.name = "traffic_light";
@@ -279,7 +285,7 @@ TEST(CogToVerilog, TrafficLight) {
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
 }
 
-
+// TODO(barrett.tieman): real bug chp does not respect widths
 TEST(CogToVerilog, IsEven) {
 	flow::Func func_expected;
 	func_expected.name = "is_even";
@@ -287,7 +293,7 @@ TEST(CogToVerilog, IsEven) {
 	Operand R = func_expected.pushNet("R", flow::Type(flow::Type::TypeName::FIXED, 1),     flow::Net::OUT);
 	Expression expr_L(L);
 
-	int branch0 = func_expected.pushCond(Expression::boolOf(true));
+	int branch0 = func_expected.pushCond(Expression::vdd());
 	func_expected.conds[branch0].req(R, expr_L % 2 == 0);
 	func_expected.conds[branch0].ack({L});
 
@@ -296,6 +302,7 @@ TEST(CogToVerilog, IsEven) {
 }
 
 
+// TODO(barrett.tieman): something funky is happing with l_data/l_data_reg
 TEST(CogToVerilog, Copy) {
 	flow::Func func_expected;
 	func_expected.name = "copy";
@@ -312,8 +319,8 @@ TEST(CogToVerilog, Copy) {
 
 	flow::Func func_real = testFuncSynthesisFromCog(func_expected);
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
-	EXPECT_SUBSTRING(verilog, "R0_state <= L_data;");
-	EXPECT_SUBSTRING(verilog, "R1_state <= L_data;");
+	EXPECT_SUBSTRING(verilog, "R0_data_reg <= L_data;");
+	EXPECT_SUBSTRING(verilog, "R1_data_reg <= L_data;");
 }
 
 
@@ -333,11 +340,12 @@ TEST(CogToVerilog, Func) {
 
 	flow::Func func_real = testFuncSynthesisFromCog(func_expected);
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
-	EXPECT_SUBSTRING(verilog, "R_state <= L0_data|L1_data;");
-	EXPECT_NO_SUBSTRING(verilog, "R_state <= L0_data||L1_data;");
+	EXPECT_SUBSTRING(verilog, "R_data_reg_<= L0_data|L1_data;");
+	EXPECT_NO_SUBSTRING(verilog, "R_data_reg <= L0_data||L1_data;");
 }
 
 
+// TODO(barrett.tieman): This exposes the flow right hand true drop bug
 TEST(CogToVerilog, Merge) {
 	flow::Func func_expected;
 	func_expected.name = "merge";
@@ -359,11 +367,14 @@ TEST(CogToVerilog, Merge) {
 
 	flow::Func func_real = testFuncSynthesisFromCog(func_expected);
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
-	EXPECT_SUBSTRING(verilog, "R_state <= L0_data;");
-	EXPECT_SUBSTRING(verilog, "R_state <= L1_data;");
+
+	EXPECT_SUBSTRING(verilog, "l_data <= L0_data;");
+	EXPECT_SUBSTRING(verilog, "l_data <= L1_data;");
+	EXPECT_SUBSTRING(verilog, "R_data_reg <= l_data;");
 }
 
 
+// TODO(barrett.tieman): something funky is happing with l_data/l_data_reg
 TEST(CogToVerilog, Split) {
 	flow::Func func_expected;
 	func_expected.name = "split";
@@ -384,11 +395,12 @@ TEST(CogToVerilog, Split) {
 
 	flow::Func func_real = testFuncSynthesisFromCog(func_expected);
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
-	EXPECT_SUBSTRING(verilog, "R0_state <= L_data;");
-	EXPECT_SUBSTRING(verilog, "R1_state <= L_data;");
+	EXPECT_SUBSTRING(verilog, "R0_data_reg <= L_data;");
+	EXPECT_SUBSTRING(verilog, "R1_data_reg <= L_data;");
 }
 
 
+// TODO(barrett.tieman): fix linker null pointer
 TEST(CogToVerilog, DSAdderFlat) {
 	flow::Func func_expected;
 	func_expected.name = "ds_adder_flat";
@@ -399,10 +411,10 @@ TEST(CogToVerilog, DSAdderFlat) {
 	Operand Sd = func_expected.pushNet("Sd", flow::Type(flow::Type::TypeName::FIXED, WIDTH), flow::Net::OUT);
 	Operand Sc = func_expected.pushNet("Sc", flow::Type(flow::Type::TypeName::FIXED, 1),		 flow::Net::OUT);
 	Operand ci = func_expected.pushNet("ci", flow::Type(flow::Type::TypeName::FIXED, 1),		 flow::Net::REG);
-	Expression expr_Ac(Ac);
-	Expression expr_Ad(Ad);
-	Expression expr_Bc(Bc);
-	Expression expr_Bd(Bd);
+	Expression expr_Ac = Expression(Ac);
+	Expression expr_Ad = Expression(Ad);
+	Expression expr_Bc = Expression(Bc);
+	Expression expr_Bd = Expression(Bd);
 	Expression expr_ci(ci);
 
 	Expression expr_s((expr_Ad + expr_Bd + expr_ci) % pow(2, WIDTH));
@@ -440,13 +452,14 @@ TEST(CogToVerilog, DSAdderFlat) {
 	flow::Func func_real = testFuncSynthesisFromCog(func_expected);
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
 
-	EXPECT_SUBSTRING(verilog, "Sc_state <= 0;");
-	EXPECT_SUBSTRING(verilog, "Sc_state <= 1;");
-	EXPECT_SUBSTRING(verilog, "Sd_state <= (Ad_data+Bd_data+ci_data)%65536;");
+	EXPECT_SUBSTRING(verilog, "Sc_data_reg <= 0;");
+	EXPECT_SUBSTRING(verilog, "Sc_data_reg <= 1;");
+	EXPECT_SUBSTRING(verilog, "Sd_data_reg <= (Ad_data+Bd_data+ci_data)%65536;");
 	EXPECT_SUBSTRING(verilog, "ci_data <= (Ad_data+Bd_data+ci_data)/65536;");
 }
 
 
+// TODO(barrett.tieman): fix linker null pointer
 TEST(CogToVerilog, DSAdder) {
 	flow::Func func_expected;
 	func_expected.name = "ds_adder";
@@ -498,8 +511,8 @@ TEST(CogToVerilog, DSAdder) {
 	flow::Func func_real = testFuncSynthesisFromCog(func_expected);
 	string verilog = synthesizeVerilogFromFunc(func_real).to_string();
 
-	EXPECT_SUBSTRING(verilog, "Sc_state <= 0;");
-	EXPECT_SUBSTRING(verilog, "Sc_state <= 1;");
-	EXPECT_SUBSTRING(verilog, "Sd_state <= (Ad_data+Bd_data+ci_data)%65536;");
+	EXPECT_SUBSTRING(verilog, "Sc_data_reg <= 0;");
+	EXPECT_SUBSTRING(verilog, "Sc_data_reg <= 1;");
+	EXPECT_SUBSTRING(verilog, "Sd_data_reg <= (Ad_data+Bd_data+ci_data)%65536;");
 	EXPECT_SUBSTRING(verilog, "ci_data <= (Ad_data+Bd_data+ci_data)/65536;");
 }

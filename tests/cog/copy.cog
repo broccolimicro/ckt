@@ -1,4 +1,6 @@
 while {
+    var chan L, R0, R1
+    var int l
 	l = L.recv()
 	R0.send(l) and R1.send(l)
 }

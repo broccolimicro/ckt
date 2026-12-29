@@ -1,9 +1,12 @@
 while {
+    var chan C, L, R0, R1
+    var int c, l
+    
 	c = C.recv()
 	l = L.recv()
 	await c == 0 {
-		L0.send(l)
+		R0.send(l)
 	} or await c == 1 {
-		L1.recv(l)
+		R1.send(l)
 	}
 }

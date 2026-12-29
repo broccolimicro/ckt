@@ -1,3 +1,5 @@
 while {
+    var chan L
+    var chan[1] R
 	R.send(L.recv() % 2 == 0)
 }
